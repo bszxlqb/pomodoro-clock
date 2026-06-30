@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { playAlarmSound, stopAlarmSound } from '../utils/audio'
 import { saveHistory, getTodayHistory } from '../utils/storage'
 import { DEFAULT_SETTINGS } from '../config/defaults'
@@ -13,7 +13,6 @@ export const useTimerStore = defineStore('timer', () => {
   const pomodoroCount = ref(0)
   const history = ref([])
 
-  let timerInterval = null
   let startTime = null
 
   const totalTime = computed(() => {
@@ -70,26 +69,28 @@ export const useTimerStore = defineStore('timer', () => {
     }
   }
 
+  // 监听主进程定时器事件 - 避免后台节流
+  function setupTimerListeners() {
+    window.electronAPI.onTimerTick((newTime) => {
+      time.value = newTime
+    })
+
+    window.electronAPI.onTimerComplete(() => {
+      completeStage()
+    })
+  }
+
   function startTimer() {
     if (isRunning.value) return
     isRunning.value = true
     startTime = Date.now()
-
-    timerInterval = setInterval(() => {
-      if (time.value > 0) {
-        time.value--
-      } else {
-        completeStage()
-      }
-    }, 1000)
+    // 使用主进程定时器，避免窗口后台时被 Chromium 节流
+    window.electronAPI.startMainTimer(time.value)
   }
 
   function pauseTimer() {
     isRunning.value = false
-    if (timerInterval) {
-      clearInterval(timerInterval)
-      timerInterval = null
-    }
+    window.electronAPI.pauseMainTimer()
   }
 
   function resetTimer() {
@@ -136,6 +137,8 @@ export const useTimerStore = defineStore('timer', () => {
       currentStage.value = 'work'
     }
     time.value = totalTime.value
+    // 同步新时间到主进程
+    window.electronAPI.resetMainTimer(time.value)
   }
 
   function skipStage() {
@@ -169,6 +172,9 @@ export const useTimerStore = defineStore('timer', () => {
 
   // 开始加载设置
   ensureSettingsLoaded()
+
+  // 设置定时器监听器 - 使用主进程定时器避免后台节流
+  setupTimerListeners()
 
   return {
     settings,

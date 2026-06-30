@@ -14,6 +14,11 @@ const store = new Store({
 let mainWindow
 let tray
 
+// 后台定时器 - 使用 Node.js 的 setInterval 避免 Chromium 节流
+let timerInterval = null
+let currentTime = 0
+let isTimerRunning = false
+
 /**
  * 统一的资源路径解析函数
  * 解决开发环境和打包环境路径不一致的问题
@@ -151,6 +156,37 @@ function setupTray() {
 
 const fs = require('fs').promises
 
+// 定时器控制函数 - 在主进程运行，避免后台节流
+function startMainTimer(initialTime) {
+  if (isTimerRunning) return
+  isTimerRunning = true
+  currentTime = initialTime
+
+  timerInterval = setInterval(() => {
+    if (currentTime > 0) {
+      currentTime--
+      mainWindow?.webContents.send('timer-tick', currentTime)
+    } else {
+      pauseMainTimer()
+      mainWindow?.webContents.send('timer-complete')
+    }
+  }, 1000)
+}
+
+function pauseMainTimer() {
+  isTimerRunning = false
+  if (timerInterval) {
+    clearInterval(timerInterval)
+    timerInterval = null
+  }
+}
+
+function resetMainTimer(newTime) {
+  pauseMainTimer()
+  currentTime = newTime
+  mainWindow?.webContents.send('timer-tick', currentTime)
+}
+
 function setupIpc() {
   // 设置存储相关 IPC
   ipcMain.handle('get-settings', () => {
@@ -184,6 +220,19 @@ function setupIpc() {
   ipcMain.on('quit-app', () => {
     app.isQuiting = true
     app.quit()
+  })
+
+  // 定时器控制 IPC - 使用主进程定时器避免后台节流
+  ipcMain.on('timer-start', (_, initialTime) => {
+    startMainTimer(initialTime)
+  })
+
+  ipcMain.on('timer-pause', () => {
+    pauseMainTimer()
+  })
+
+  ipcMain.on('timer-reset', (_, newTime) => {
+    resetMainTimer(newTime)
   })
 
   // 读取 music 目录下的音频文件
