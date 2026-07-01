@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { playAlarmSound, stopAlarmSound } from '../utils/audio'
 import { saveHistory, getTodayHistory } from '../utils/storage'
 import { DEFAULT_SETTINGS } from '../config/defaults'
+import { applyTheme } from '../config/themes'
 
 export const useTimerStore = defineStore('timer', () => {
   const settings = ref({ ...DEFAULT_SETTINGS })
@@ -43,6 +44,8 @@ export const useTimerStore = defineStore('timer', () => {
         // 合并保存的设置和默认设置，确保新字段存在
         settings.value = { ...DEFAULT_SETTINGS, ...savedSettings }
         time.value = settings.value.workMinutes * 60
+        // 加载完成后立即应用主题
+        applyTheme(settings.value.theme || 'default')
       }
     } catch (e) {
       console.error('Failed to load settings:', e)
@@ -64,6 +67,10 @@ export const useTimerStore = defineStore('timer', () => {
   function updateSettings(newSettings) {
     Object.assign(settings.value, newSettings)
     saveSettings() // 异步保存，不阻塞
+    // 若切换了主题则立即应用
+    if (newSettings.theme) {
+      applyTheme(newSettings.theme)
+    }
     if (!isRunning.value) {
       time.value = totalTime.value
     }

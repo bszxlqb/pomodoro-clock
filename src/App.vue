@@ -76,15 +76,23 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useTimerStore } from './store'
 import Timer from './components/Timer.vue'
 import Settings from './components/Settings.vue'
 import Statistics from './components/Statistics.vue'
 import History from './components/History.vue'
 import { stopAlarmSound } from './utils/audio'
+import { applyTheme } from './config/themes'
 
 const store = useTimerStore()
+
+// 应用当前主题，并监听主题变化
+applyTheme(store.settings.theme || 'default')
+watch(
+  () => store.settings.theme,
+  (newTheme) => applyTheme(newTheme || 'default')
+)
 const showSettings = ref(false)
 const activeTab = ref('stats')
 
@@ -94,7 +102,14 @@ const isRunning = computed(() => store.isRunning)
 const currentStage = computed(() => store.currentStage)
 const pomodoroCount = computed(() => store.pomodoroCount)
 const longBreakInterval = computed(() => store.settings.longBreakInterval)
-const todayCount = computed(() => store.getTodayCount())
+
+// 今日完成数：异步从磁盘读取，用 ref 承载结果
+const todayCount = ref(0)
+async function refreshTodayCount() {
+  todayCount.value = await store.getTodayCount()
+}
+// 每次番茄计数变化（完成一次工作阶段）就刷新
+watch(() => store.pomodoroCount, refreshTodayCount)
 
 const startTimer = () => {
   stopAlarmSound()
@@ -116,6 +131,7 @@ const changeStage = (stage) => store.setStage(stage)
 const stopAlarm = () => stopAlarmSound()
 
 onMounted(() => {
+  refreshTodayCount()
   if (window.electronAPI) {
     window.electronAPI.onTrayAction((action) => {
       if (action === 'toggle') {
@@ -141,15 +157,15 @@ onMounted(() => {
 }
 
 .app.work {
-  background: linear-gradient(135deg, #1a1a2e 0%, #2d1f1f 100%);
+  background: var(--bg-gradient-work);
 }
 
 .app.shortBreak {
-  background: linear-gradient(135deg, #1a1a2e 0%, #1f2d1f 100%);
+  background: var(--bg-gradient-short);
 }
 
 .app.longBreak {
-  background: linear-gradient(135deg, #1a1a2e 0%, #1f1f2d 100%);
+  background: var(--bg-gradient-long);
 }
 
 .app-header {
@@ -188,7 +204,7 @@ onMounted(() => {
   padding: 10px;
   border: none;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-alpha);
   color: var(--text-secondary);
   cursor: pointer;
   font-size: 14px;
@@ -197,12 +213,12 @@ onMounted(() => {
 }
 
 .stage-tabs button.active {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
+  background: var(--primary-gradient);
+  color: #fff;
 }
 
 .stage-tabs button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
+  filter: brightness(1.15);
 }
 
 .stage-tabs button:disabled {
@@ -214,7 +230,7 @@ onMounted(() => {
   display: flex;
   justify-content: space-around;
   padding: 15px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-alpha);
   border-radius: 15px;
   margin-bottom: 15px;
   font-size: 14px;
@@ -232,7 +248,7 @@ onMounted(() => {
   padding: 10px;
   border: none;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-alpha);
   color: var(--text-secondary);
   cursor: pointer;
   font-size: 14px;
@@ -240,8 +256,8 @@ onMounted(() => {
 }
 
 .tab-buttons button.active {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
+  background: var(--primary-gradient);
+  color: #fff;
 }
 
 .tab-content {

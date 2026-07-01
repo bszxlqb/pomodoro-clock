@@ -8,6 +8,33 @@
 
       <div class="settings-content">
         <div class="setting-group">
+          <h3>🎨 主题皮肤</h3>
+          <div class="theme-grid">
+            <div
+              v-for="theme in THEMES"
+              :key="theme.id"
+              class="theme-card"
+              :class="{ active: settings.theme === theme.id }"
+              @click="selectTheme(theme.id)"
+              :title="theme.name"
+            >
+              <div class="theme-swatches">
+                <span
+                  v-for="(color, idx) in theme.preview"
+                  :key="idx"
+                  class="swatch"
+                  :style="{ background: color }"
+                ></span>
+              </div>
+              <div class="theme-label">
+                <span class="theme-emoji">{{ theme.emoji }}</span>
+                <span class="theme-name">{{ theme.name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
           <h3>⏱️ 时间设置</h3>
           <div class="setting-item">
             <label>工作时间 (分钟)</label>
@@ -124,6 +151,7 @@
 import { reactive, ref, onMounted } from 'vue'
 import { useTimerStore } from '../store'
 import { playAlarmSound, stopAlarmSound } from '../utils/audio'
+import { THEMES, applyTheme } from '../config/themes'
 
 const store = useTimerStore()
 
@@ -136,7 +164,8 @@ const settings = reactive({
   soundEnabled: true,
   volume: 80,
   autoStartNext: false,
-  alarmMusic: 'default'
+  alarmMusic: 'default',
+  theme: 'default'
   // musicList 不需要保存，每次启动时从文件系统读取
 })
 
@@ -155,9 +184,16 @@ async function loadSettingsFromStore() {
     soundEnabled: store.settings.soundEnabled,
     volume: store.settings.volume,
     autoStartNext: store.settings.autoStartNext,
-    alarmMusic: store.settings.alarmMusic || 'default'
+    alarmMusic: store.settings.alarmMusic || 'default',
+    theme: store.settings.theme || 'default'
     // musicList 不需要保存，每次启动时从文件系统读取
   })
+}
+
+// 主题预览：点击卡片时即时应用，保存或关闭时确认/回滚
+function selectTheme(themeId) {
+  settings.theme = themeId
+  applyTheme(themeId)
 }
 
 const musicList = ref([])
@@ -202,6 +238,11 @@ function testMusic() {
 
 function closeSettings() {
   stopAlarmSound()
+  // 关闭时若未保存，回滚主题到 store 中的值
+  const storeTheme = store.settings.theme || 'default'
+  if (settings.theme !== storeTheme) {
+    applyTheme(storeTheme)
+  }
   emit('close')
 }
 
@@ -217,7 +258,8 @@ const saveSettings = () => {
     soundEnabled: settings.soundEnabled,
     volume: settings.volume,
     autoStartNext: settings.autoStartNext,
-    alarmMusic: settings.alarmMusic
+    alarmMusic: settings.alarmMusic,
+    theme: settings.theme
     // musicList 不需要保存，每次启动时从文件系统读取
   }
   store.updateSettings(plainSettings)
@@ -233,8 +275,10 @@ const resetToDefaults = () => {
     soundEnabled: true,
     volume: 80,
     autoStartNext: false,
-    alarmMusic: 'default'
+    alarmMusic: 'default',
+    theme: 'default'
   })
+  applyTheme('default')
 }
 
 onMounted(() => {
@@ -381,7 +425,7 @@ onMounted(() => {
 }
 
 input:checked + .slider {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-gradient);
 }
 
 input:checked + .slider:before {
@@ -426,7 +470,7 @@ input:checked + .slider:before {
 }
 
 .test-music-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-gradient);
   border: none !important;
   padding: 6px 16px !important;
   font-size: 12px !important;
@@ -434,7 +478,7 @@ input:checked + .slider:before {
 }
 
 .stop-music-btn {
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  background: var(--work-color);
   border: none !important;
   padding: 6px 16px !important;
   font-size: 12px !important;
@@ -449,5 +493,64 @@ input:checked + .slider:before {
 .music-hint small {
   display: block;
   text-align: center;
+}
+
+/* 主题选择器 */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.theme-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.theme-card.active {
+  border-color: var(--work-color);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 15px var(--primary-shadow);
+}
+
+.theme-swatches {
+  display: flex;
+  gap: 4px;
+  height: 24px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.swatch {
+  flex: 1;
+  height: 100%;
+}
+
+.theme-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.theme-emoji {
+  font-size: 14px;
+}
+
+.theme-name {
+  font-weight: 500;
 }
 </style>

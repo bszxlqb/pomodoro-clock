@@ -12,6 +12,12 @@
   --card-bg: #16213e;
   --text-primary: #ffffff;
   --text-secondary: #a0a0a0;
+  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --primary-shadow: rgba(102, 126, 234, 0.4);
+  --surface-alpha: rgba(255, 255, 255, 0.1);
+  --bg-gradient-work: linear-gradient(135deg, #1a1a2e 0%, #2d1f1f 100%);
+  --bg-gradient-short: linear-gradient(135deg, #1a1a2e 0%, #1f2d1f 100%);
+  --bg-gradient-long: linear-gradient(135deg, #1a1a2e 0%, #1f1f2d 100%);
 }
 
 body {
@@ -21,6 +27,7 @@ body {
   overflow: hidden;
   margin: 0;
   padding: 0;
+  transition: background 0.5s ease, color 0.5s ease;
 }
 
 #app {
@@ -42,25 +49,25 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-gradient);
   color: white;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 15px var(--primary-shadow);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  box-shadow: 0 6px 20px var(--primary-shadow);
 }
 
 .btn-secondary {
   background: transparent;
-  color: white;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: var(--text-primary);
+  border: 2px solid var(--surface-alpha);
 }
 
 .btn-secondary:hover {
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--text-secondary);
+  background: var(--surface-alpha);
 }
 
 .btn-small {
@@ -75,15 +82,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-alpha);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--text-secondary);
   border-radius: 3px;
+  opacity: 0.5;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  opacity: 0.8;
 }

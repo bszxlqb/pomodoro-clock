@@ -113,7 +113,7 @@ const toggleTimer = () => {
 
 .progress-ring-circle-bg {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.1);
+  stroke: var(--surface-alpha);
   stroke-width: 8;
 }
 
@@ -124,18 +124,18 @@ const toggleTimer = () => {
 }
 
 .progress-ring-circle.work {
-  stroke: #e74c3c;
-  filter: drop-shadow(0 0 10px rgba(231, 76, 60, 0.5));
+  stroke: var(--work-color);
+  filter: drop-shadow(0 0 10px var(--work-color));
 }
 
 .progress-ring-circle.shortBreak {
-  stroke: #27ae60;
-  filter: drop-shadow(0 0 10px rgba(39, 174, 96, 0.5));
+  stroke: var(--short-break-color);
+  filter: drop-shadow(0 0 10px var(--short-break-color));
 }
 
 .progress-ring-circle.longBreak {
-  stroke: #3498db;
-  filter: drop-shadow(0 0 10px rgba(52, 152, 219, 0.5));
+  stroke: var(--long-break-color);
+  filter: drop-shadow(0 0 10px var(--long-break-color));
 }
 
 .time-display {
@@ -172,20 +172,20 @@ const toggleTimer = () => {
   gap: 10px;
   margin-top: 15px;
   padding: 15px 20px;
-  background: linear-gradient(135deg, rgba(231, 76, 60, 0.3) 0%, rgba(231, 76, 60, 0.1) 100%);
+  background: var(--surface-alpha);
   border-radius: 15px;
-  border: 1px solid rgba(231, 76, 60, 0.5);
+  border: 1px solid var(--work-color);
   animation: pulse 2s infinite;
 }
 
 .alarm-notice span {
   font-size: 16px;
   font-weight: 600;
-  color: #e74c3c;
+  color: var(--work-color);
 }
 
 .stop-alarm-btn {
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
+  background: var(--primary-gradient) !important;
   border: none !important;
   padding: 8px 20px !important;
   font-size: 13px !important;

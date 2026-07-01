@@ -7,7 +7,8 @@ export const DEFAULT_SETTINGS = {
   soundEnabled: true,
   volume: 80,
   autoStartNext: false,
-  alarmMusic: 'default'
+  alarmMusic: 'default',
+  theme: 'default'
   // musicList 不需要保存，每次启动时从文件系统读取
 }
 
