@@ -1,6 +1,6 @@
 {
   "name": "pomodoro-clock",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A beautiful Pomodoro timer desktop app built with Electron and Vue 3",
   "main": "dist-electron/main.js",
   "author": "Claude",
